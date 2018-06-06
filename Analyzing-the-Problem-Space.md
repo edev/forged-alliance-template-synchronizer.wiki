@@ -32,6 +32,8 @@ Any solution must be able to deal with the following, observed tricky issues - c
 
 * Whatever system evaluates a set of potentially-equivalent templates should be deterministic. There should be no ambiguity. It immediately occurs to me that if there are, for instance, 2 or 3 equivalent templates and 1 or 2 that are very clearly not equivalent, the system needs to be able to identify the equivalent templates, generate its flags from them, and create some kind of **template model** based on them.
 
+* Whatever system evaluates a set of potentially-equivalent templates needs to preserve differences gracefully. For instance, if I have some equivalent templates, and the UEF one has a mix of T2 and T3 PD, then it should at least have an option to preserve these orders, even though the rule system clearly wouldn't be able to generate that on its own. And it should absolutely NOT rely on the user picking UEF, both because that's non-obvious and because it clearly presents potential problems in more complex situations where picking one faction simply couldn't possibly be a solution.
+
 ## Observations: template model
 
 * The notion of a **template model** seems to make a lot of sense. I know there probably needs to be some kind of UI where the user can set options (e.g. to toggle replacing T2 PD with T3 PD if the master is not UEF, or to choose what to do with T3 PD when translating to other factions), choose to apply models (i.e. translate), review the result in some form, and output the resulting Lua.
@@ -50,9 +52,17 @@ This proposal seems to neatly resolve the issue of potentially different build o
 
 This proposal also seems to neatly resolve any ambiguity by reducing the problem to a very manageable space. There's a base template and some translation rules to apply. Easy, peasy! Definitely deterministic, provided the rules themselves are deterministic.
 
+### Problem 1 (resolved)
+
 But, BIG potential problem!!! Let's say that, in some template set, I use engineering stations in my UEF and Cybran templates. And let's say I MIX T2 and T3 PD in my UEF template. Now let's say all 4 templates exist and are very different. Maybe Aeon is the closest to what I want, so I choose that one as the base template for my model. I won't have my engineering stations, will I? After all, the template model can't possibly know where to put them if I base the model on anything but UEF/Cybran templates. But, hey, I guess that means it's unavoidable. Se la vie. I can always run the translation, load up the game, build the UEF translated template, redesign it in-game with engineering templates, overwrite it, and run the translation again with the UEF template as the base. This is clearly not optimal. However, doing anything better than this seems to clearly require me to have design capabilities, which places it outside project scope.
 
-Second BIG potential problem: overwriting perfectly valid templates that ARE equivalent, because of rules, e.g. clobbering mixed T2 and T3 PD. Let's say I have 3 equivalent templates: UEF, Cybran, and Seraphim. I just want the template system to output the Aeon one correctly. 
+### Problem 2 (open)
+
+Second BIG potential problem: overwriting perfectly valid templates that ARE equivalent, because of rules, e.g. clobbering mixed T2 and T3 PD. Let's say I have 3 equivalent templates: UEF, Cybran, and Seraphim. The UEF template mixes T2 and T3 PD, and I want that to be preserved. The Cybran and Seraphim match this UEF template, with appropriate translations. I just want the template system to output the Aeon one correctly without screwing up anything existing.
+
+Now, there's an obvious solution: select any equivalent template as base, and only translate to Aeon. But I'm not likely to remember that, as a user, and I have a reasonable expectation that if I have equivalent templates, they won't be changed in the translation process! Frankly, this poses a fundamental problem for the approach of choosing a user template as the base. If there are multiple equivalent templates, the template system needs to create a template model that represents the set of equivalent templates, will output the matching templates as-is (perhaps unless the user unchecks a default-checked box), and will overwrite (only) the non-matching templates if this template model is chosen.
+
+To be continued...
 
 ## Observations: incomplete list of basic problems to solve
 
