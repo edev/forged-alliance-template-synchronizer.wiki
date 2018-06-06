@@ -5,22 +5,47 @@ Below is my analysis of the general problem space as FA presents it. This is the
 ## Observations: general
 
 * It's very likely undecidable, at least without user input. So the final solution is likely to present the user with choices for resolving questions or ambiguities.
+
 * In synchronizing templates, it's absolutely vital to _respect the user's existing templates!_ We all put a tremendous amount of time and care into building our templates. It's such a shame when a tool automatically wipes them out or mangles them!!! So, the final product should present some kind of clear final product with a review workflow that allows the user to essentially merge changes in some fashion.
 
 ## Observations: problem-solving approaches
 
 * It's tempting, at first, to use a context-free grammar to solve this problem, but the problem space is WAY more complex than that.
+
 * It's tempting, too, to use a context-sensitive grammar, even though they're less studied and less optimizable. Unfortunately, our "context" here comes not from adjacent elements but from parallel structures! (In other words, my Cybran template might be significantly altered by the characteristics of the UEF equivalent.)
+
 * Some kind of rule engine seems like a likely solution, with a default rule that simply performs a character replacement in the unit ID, e.g. translating ueb1001 to urb1001, xsb1001, and uab1001. How to order the rules, i.e. how to choose one rule to apply over others (or possibly cascade them), is not known to me as of this writing.
+
 * Various parts of this problem space seem related to graphs, but time will tell if a direct application is helpful. Unless paths become relevant, which I doubt, it's probably not very likely that graphs will actually help with decision-making.
+
 * Analyzing an arbitrary number of potentially-equivalent templates may well involve some kind of diff or minimum edit distance algorithm in order to be reasonably intelligent about matching. Think: git diff.
 
 ## Observations: tricky situations
 
 * What if the build orders are different (but the structures are potentially equivalent)? (Should there, perhaps, be two modes of evaluation, one based on the build order and one based on structure position?) Similarly, what if positions are different, too? Should there, perhaps, be a third mode of evaluations based simply on the final structure inventory? The only right answer may be to offer the user multiple choices. (Not everyone is as careful as I am with their templates ... or in general!)
 
-* The system must be able to preserve differences, clearly. If possible, it would lovely to be able to merge changes, but this probably expands the problem space from a synchronizer to a designer. There are probably lots of reasons this is true, but one very simple reason is that in order to _merge_ changes, the system needs to know _where_ to put added buildings, and there are most definitely no guarantees that any space will be available. This implies a clear line of delineation: the solution I am designing is going to be able to perform **translations** between factions, but it won't aim to **merge** two or more templates into one. This may become a later stage, a separate, design-oriented problem space.
+* The system must be able to preserve differences, clearly. If possible, it would lovely to be able to merge changes, but this probably expands the problem space from a synchronizer to a designer. There are probably lots of reasons this is true, but one very simple reason is that in order to _merge_ changes, the system needs to know where to put added buildings, and there are most definitely no guarantees that any given position will be available. This implies a clear line of delineation: the solution I am designing is going to be able to perform **translations** between factions, but it won't aim to **merge** two or more templates into one. This may become a later stage, a separate, design-oriented problem space.
+
+* So, if one key functionality is to translate one template across factions, then I'm going to use some kind of rule engine (VERY loosely speaking!) with flags of some kind to translate one "master" template (of the user's choice). This will NOT preserve differences but will wholly overwrite the created templates. The system will obviously need to be able to simply not "resolve" the differences between templates and just output their original forms.
+
+* Whatever system evaluates a set of potentially-equivalent templates should be deterministic. There should be no ambiguity. It immediately occurs to me that if there are, for instance, 2 or 3 equivalent templates and 1 or 2 that are very clearly not equivalent, the system needs to be able to identify the equivalent templates, generate its flags from them, and create some kind of **template model** based on them.
+
+## Observations: template model
+
+* The notion of a **template model** seems to make a lot of sense. I know there probably needs to be some kind of UI where the user can set options (e.g. to toggle replacing T2 PD with T3 PD if the master is not UEF, or to choose what to do with T3 PD when translating to other factions), choose to apply models (i.e. translate), review the result in some form, and output the resulting Lua.
+
+* The system needs to be able to represent a kind of **template set** of templates (template models?) in the same group (e.g. templates with the same name). It must be able to, for instance, translate the UEF template into Seraphim and Aeon, but leave the Cybran template alone (output the user's original Cybran template and the 3 translated templates).
+
+* A template model might well match _none_ of the user's templates exactly. For instance, four templates might have equivalent structures, but they might be in (slightly or very) different places or be built in different orders. The model might base its equivalence on one of these criteria, perhaps giving the user a set of radio buttons to select which one to use (with a clear preview and hopefully some kind of diff view). If so, then the template model will have to base its locations, build orders, and structure list on _something_, and it's possible that the combination might not match any one template precisely. And that's not necessarily a bad thing - but it probably expands the problem space radically, well into the design space and away from simple translation.
+
+* What if: I restrict the template model to be comprised of (a) a set of conditions/circumstances/rules/flags and (b) a base template that is constructed exactly from translating _one_ user template into a generic template model (i.e. a T3 PD isn't just an xeb-such-and-such, it's a generic item that can translate to a T3 PD in the UEF case, like a graph or a rule set). The set (a) can be generated from the 1-4 templates in the group, in which case all 4 will have the same initial set (a). The user can then modify them as needed, since the template model won't necessary be able to infer the user's preferences if they aren't expressed in the templates. For instance, if I design a Cybran template with no units above T2, the template model might not translate T2 PD to T3 UEF PD or T2 Cybran shields to T3 shields, which in fact, it might be intended to be a T3 template that simply doesn't need SAMs for some reason.
 
 ## Observations: incomplete list of basic problems to solve
 
-* Given a unit A and a unit B, of different factions, are they "equivalent" under the (potentially user-specified) rules?
+* Given a unit A and a unit B, of different factions, are they "equivalent" under the (potentially user-specified) rules? (Note: this may well / will likely involve a set of conditions of some kind, e.g. the apparent tech limit of the template(s). It may involve reading these conditions, setting them, or both.)
+
+* Translate a template to other factions via some set of conditions and rules. (Needs _much_ more detail!)
+
+## Lessons
+
+* The problem space I'm solving is a **translation** problem, nothing more. The expanded problem areas that involve having the user make detailed decisions, i.e. a review workflow with design capabilities, is a potential future stage, but the feature set that implies is well beyond the scope I am defining for the project at this time.
