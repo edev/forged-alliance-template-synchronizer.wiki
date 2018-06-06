@@ -48,7 +48,7 @@ Any solution must be able to deal with the following, observed tricky issues - c
 
 * A template model might well match _none_ of the user's templates exactly. For instance, four templates might have equivalent structures, but they might be in (slightly or very) different places or be built in different orders. The model might base its equivalence on one of these criteria, perhaps giving the user a set of radio buttons to select which one to use (with a clear preview and hopefully some kind of diff view). If so, then the template model will have to base its locations, build orders, and structure list on _something_, and it's possible that the combination might not match any one template precisely. And that's not necessarily a bad thing - but it probably expands the problem space radically, well into the design space and away from simple translation.
 
-## Template model: proposal A (has a problem)
+## Template model: proposal A (not viable)
 
 I restrict the template model to be comprised of (a) a set of conditions/circumstances/rules/flags and (b) a base template that is constructed exactly from translating _one_ user template into a generic template model (i.e. a T3 PD isn't just an xeb-such-and-such, it's a generic item that can translate to a T3 PD in the UEF case, like a graph or a rule set). 
 
@@ -70,7 +70,7 @@ Now, there's an obvious solution: select any equivalent template as base, and on
 
 The approach in this proposal of choosing a base template and simply having a set of rules to transform from it doesn't seem to work well, for the above reason. Time to iterate and try again.
 
-## Template model: proposal 2
+## Template model: proposal 2 (under consideration)
 
 In examining a couple of potential problems on my whiteboard, a few things became apparent.
 
@@ -88,7 +88,7 @@ So, I propose the following potential solution.
 
 * Informally, let a **unit class** be an object that can make decisions based on various data and output specific units. For instance, a T3SD unit class might represent a shield generator that wants to be T3 but will be T2 in the case of Cybrans. Unit classes will be defined using user-specifiable metadata, presumably; they absolutely will not be distinct C# classes defined at compile-time. An instance of a unit class will know what existing units exist, which means that when it must output units, it can preserve existing unit choices or override them if desired.
 
-* A **template model** consists of a set of **policies** that are initially inferred from templates but can be generated, a set of **compatible templates**, and a **unit class sequence** that represents the build orders in a generalized form. This sequence may combine unit classes with metadata, e.g. x- and y-coordinates, that are, by definition, held in common.
+* A **template model** consists of a (possible) set of **policies** that are initially inferred from templates but can be then be overridden by the user, a (possible) set of **compatible templates**, and a **unit class sequence** that represents the build orders in a generalized form. This sequence may combine unit classes with metadata, e.g. x- and y-coordinates, that are, by definition, held in common. (A template model may simply be a unit class sequence, if that provides enough information to make the necessary translations. But the construction of the unit class sequence will certainly be based on an input compatible template set.)
 
 * Let a template model's **compatible templates** encompass some subset of the template set, as specified by the user. Let a template be compatible with a template model if each item in its build order has the same x- and y-coordinates as every corresponding item in the other templates in the subset. For instance, if a template model has templates A, B, and C, and we reference these templates' build orders as arrays, then A[i], B[i], and C[i] must all have the same x- and y-coordinates, and there must be a unit class that matches all of the unit IDs. IF either of these conditions is not met, then A, B, and C are not compatible, and no template model can be constructed from the set {A, B, C}. Instead, some compatible subset must be selected. This allows the template model to have one, deterministic build order with one, deterministic set of x- and y-coordinates for each building in the build order. As long as the compatible templates are buildable (and the user doesn't do something dumb, like make a custom rule that outputs a larger building that won't fit), any generated templates will also be buildable.
 
@@ -107,14 +107,63 @@ for index i in the build sequences
     else if no unit class can accept all of the i-th units
         return error information: the templates are not compatible
     else, 2 or more unit classes can accept all of the i-th units
-        return error information or prompt user for clarification
+        return error information, prompt user for clarification, or choose the first matching unit class
 </pre>
 
 An immediate, but possibly "unavoidable," problem has just arisen: one must think like a programmer/computer to create new rules! If there's any ambiguity, this algorithm simply quits. It may be possible to prompt the user for clarification if there are 2 or more unit classes that can yield the same result. But that could be incredibly unwieldy. Policy decisions could also be used (even dynamically generated?) to resolve these ambiguities. Even a relatively "dumb" generated rule might be very useful since the problems might be very repetitive: a specific combination of unit IDs that's ambiguous might generate a user prompt, and that decision might create a new ad-hoc policy saying, in this exact situation, choose this unit class. With some cleverness, this can happen _after_ parsing and _before_ translation/output, so the user can resolve all conflicts with full view of the template context. So, this is possibly resolved, albeit with more developer time to implement this (very cool) system.
 
 If this approach works, it implies a lot about what a **unit class** looks like, and it also implies the existence of some kind of policy rule inference engine. I question whether policy inferences are necessary: can't a unit class make decisions on its own, and isn't it appropriate for each unit class instance to make its own, independent decision?
 
-But that's jumping the gun. First, to establish or disprove the correctness/viability of this proposal as currently specified.
+To determine whether this approach is viable, I need to specify a lot more detail.
+
+### Unit classes
+
+Let a unit class consist of a table of units. This table has one key-value pair per faction: faction => unit_id or nil. On input, each template must match the unit_id for its faction, or the unit class isn't a match. On output, each unit class simply outputs the appropriate faction's unit. (This approach could be expanded with separate input and output tables to allow for arbitrary "translations," but I think that's beyond what I want or need here.) 
+
+Unit classes can be applied on a first-match basis. For instance, a class list might read as follows:
+
+<pre>
+t3pd = {
+    Aeon: <Aeon T2 PD>,
+    Cybran: <Cybran T2 PD>,
+    Seraphim: <Seraphim T2 PD>,
+    UEF: <UEF T3 PD>
+},
+t2pd = {
+    Aeon: <Aeon T2 PD>,
+    Cybran: <Cybran T2 PD>,
+    Seraphim: <Seraphim T2 PD>,
+    UEF: <UEF T2 PD>
+}
+</pre>
+
+This list implies a few things:
+
+1. There is no ambiguity. Ever. The ordering determines which choice is made, if there is a choice to be made.
+2. Unfortunately, a T2 compatible template set that does not include a UEF template will default to use t3pd, since the only difference is the UEF key-value pair. Thus, may elevate a T2 template to T3 for UEF, which is a **big** problem.
+3. **Important**: if all but 1 templates in a template set are compatible, i.e. if there are 3 compatible templates and 1 incompatible, it's reasonable to _guess_ that the incompatible template is an updated template. The template set will have two possible template models, and the system can default to the 1-template model under the _guess_ that it's an update. The user will need to confirm this in some manner, perhaps by checking a box to say, yes, modify this template set.
+
+### Problem: elevating templates' tech levels
+
+It's easy enough to calculate the maximum required tech level of all the templates in any given template set: do a linear pass over all of them, and store the required tech level, i.e. the minimum-tech engineer that could build it. (NOTE: this requires an abstraction layer to correct for wrong unit IDs. In other words, I can't infer tech level just from unit ID. I absolutely need more information, quite possibly bundling a dump of units.scd into some kind of units folder.)
+
+So, suppose each unit class also has a required tech level that's generated by finding the maximum tech level of the units in its table (again, with that abstraction layer, unfortunately). In order for a unit class to match, its required tech level must be less than or equal to the maximum required tech level of all of the templates. In other words, if a particular tech-level engineer could build the original templates, then that same tech-level engineer MUST be able to build any matching unit classes. So, the picture now looks a bit different:
+
+<pre>
+class TemplateModel
+    set of compatible templates
+    required tech level
+    ordered sequence of BuildOrders
+
+class BuildOrder // akin to a Lua build order entry, but with a UnitClass
+    unitClass
+    x
+    y
+
+class UnitClass
+    table of units, keyed by faction
+    required tech level
+</pre>
 
 ## Lessons
 
