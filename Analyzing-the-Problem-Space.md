@@ -90,20 +90,25 @@ The template model construction sequence will looks approximately like this:
 
 <pre>
 if the build sequences of all templates in the compatible templates set do NOT have the same length
-    return error information
+    return error information: the templates are not compatible
 
 for index i in the build sequences
     try to find a unit class that can accept unit i from all templates
     if exactly 1 unit class can accept all of the i-th units
         instantiate that unit class, passing in the existing units
         add the unit class to the template model's unit class sequence
-    else
-        return error information
+        (possibly) add any policy inferences that are possible based on these units
+    else if no unit class can accept all of the i-th units
+        return error information: the templates are not compatible
+    else, 2 or more unit classes can accept all of the i-th units
+        return error information or prompt user for clarification
 </pre>
 
 An immediate, but possibly "unavoidable," problem has just arisen: one must think like a programmer/computer to create new rules! If there's any ambiguity, this algorithm simply quits. It may be possible to prompt the user for clarification if there are 2 or more unit classes that can yield the same result. But that could be incredibly unwieldy. Policy decisions could also be used (even dynamically generated?) to resolve these ambiguities. Even a relatively "dumb" generated rule might be very useful since the problems might be very repetitive: a specific combination of unit IDs that's ambiguous might generate a user prompt, and that decision might create a new ad-hoc policy saying, in this exact situation, choose this unit class. With some cleverness, this can happen _after_ parsing and _before_ translation/output, so the user can resolve all conflicts with full view of the template context. So, this is possibly resolved, albeit with more developer time to implement this (very cool) system.
 
+If this approach works, it implies a lot about what a **unit class** looks like, and it also implies the existence of some kind of policy rule inference engine. I question whether policy inferences are necessary: can't a unit class make decisions on its own, and isn't it appropriate for each unit class instance to make its own, independent decision?
 
+But that's jumping the gun. First, to establish or disprove the correctness/viability of this proposal as currently specified.
 
 ## Observations: incomplete list of basic problems to solve
 
