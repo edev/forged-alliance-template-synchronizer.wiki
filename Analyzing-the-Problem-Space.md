@@ -20,7 +20,9 @@ Below is my analysis of the general problem space as FA presents it. This is the
 
 * Analyzing an arbitrary number of potentially-equivalent templates may well involve some kind of diff or minimum edit distance algorithm in order to be reasonably intelligent about matching. Think: git diff.
 
-## Observations: tricky situations
+## Observations: tricky issues and situations
+
+Any solution must be able to deal with the following, observed tricky issues - corner cases and so on. This list represents a checklist of edge cases and the like. Thus, it also implies a set of acceptance tests for any potential solution.
 
 * What if the build orders are different (but the structures are potentially equivalent)? (Should there, perhaps, be two modes of evaluation, one based on the build order and one based on structure position?) Similarly, what if positions are different, too? Should there, perhaps, be a third mode of evaluations based simply on the final structure inventory? The only right answer may be to offer the user multiple choices. (Not everyone is as careful as I am with their templates ... or in general!)
 
@@ -38,7 +40,19 @@ Below is my analysis of the general problem space as FA presents it. This is the
 
 * A template model might well match _none_ of the user's templates exactly. For instance, four templates might have equivalent structures, but they might be in (slightly or very) different places or be built in different orders. The model might base its equivalence on one of these criteria, perhaps giving the user a set of radio buttons to select which one to use (with a clear preview and hopefully some kind of diff view). If so, then the template model will have to base its locations, build orders, and structure list on _something_, and it's possible that the combination might not match any one template precisely. And that's not necessarily a bad thing - but it probably expands the problem space radically, well into the design space and away from simple translation.
 
-* What if: I restrict the template model to be comprised of (a) a set of conditions/circumstances/rules/flags and (b) a base template that is constructed exactly from translating _one_ user template into a generic template model (i.e. a T3 PD isn't just an xeb-such-and-such, it's a generic item that can translate to a T3 PD in the UEF case, like a graph or a rule set). The set (a) can be generated from the 1-4 templates in the group, in which case all 4 will have the same initial set (a). The user can then modify them as needed, since the template model won't necessary be able to infer the user's preferences if they aren't expressed in the templates. For instance, if I design a Cybran template with no units above T2, the template model might not translate T2 PD to T3 UEF PD or T2 Cybran shields to T3 shields, which in fact, it might be intended to be a T3 template that simply doesn't need SAMs for some reason.
+## Template model: proposal A
+
+I restrict the template model to be comprised of (a) a set of conditions/circumstances/rules/flags and (b) a base template that is constructed exactly from translating _one_ user template into a generic template model (i.e. a T3 PD isn't just an xeb-such-and-such, it's a generic item that can translate to a T3 PD in the UEF case, like a graph or a rule set). 
+
+The set (a) can be generated from the 1-4 templates in the group, in which case all 4 will have the same initial set (a). The user can then modify them as needed, since the template model won't necessary be able to infer the user's preferences if they aren't expressed in the templates. For instance, if I design a Cybran template with no units above T2, the template model might not translate T2 PD to T3 UEF PD or T2 Cybran shields to T3 shields, which in fact, it might be intended to be a T3 template that simply doesn't need SAMs for some reason.
+
+This proposal seems to neatly resolve the issue of potentially different build orders, build locations, and so on: the base template (b) determines these. Period. Moving on.
+
+This proposal also seems to neatly resolve any ambiguity by reducing the problem to a very manageable space. There's a base template and some translation rules to apply. Easy, peasy! Definitely deterministic, provided the rules themselves are deterministic.
+
+But, BIG potential problem!!! Let's say that, in some template set, I use engineering stations in my UEF and Cybran templates. And let's say I MIX T2 and T3 PD in my UEF template. Now let's say all 4 templates exist and are very different. Maybe Aeon is the closest to what I want, so I choose that one as the base template for my model. I won't have my engineering stations, will I? After all, the template model can't possibly know where to put them if I base the model on anything but UEF/Cybran templates. But, hey, I guess that means it's unavoidable. Se la vie. I can always run the translation, load up the game, build the UEF translated template, redesign it in-game with engineering templates, overwrite it, and run the translation again with the UEF template as the base. This is clearly not optimal. However, doing anything better than this seems to clearly require me to have design capabilities, which places it outside project scope.
+
+Second BIG potential problem: overwriting perfectly valid templates that ARE equivalent, because of rules, e.g. clobbering mixed T2 and T3 PD. Let's say I have 3 equivalent templates: UEF, Cybran, and Seraphim. I just want the template system to output the Aeon one correctly. 
 
 ## Observations: incomplete list of basic problems to solve
 
