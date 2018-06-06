@@ -115,7 +115,7 @@ class UnitClass
     required tech level (auto-generated)
 </pre>
 
-### Problem: handling nils (e.g. engineering stations)
+### Problem: handling nils (e.g. engineering stations) (resolved)
 
 I'll use engineering stations as my example here. As previously established, if there are no Cybran or UEF templates in a compatible template set, then the resulting templates simply can't have engineering stations. But let's say there might be. There's a corner case to be handled with care. Consider the following UnitClass table:
 
