@@ -34,6 +34,12 @@ Any solution must be able to deal with the following, observed tricky issues - c
 
 * Whatever system evaluates a set of potentially-equivalent templates needs to preserve differences gracefully. For instance, if I have some equivalent templates, and the UEF one has a mix of T2 and T3 PD, then it should at least have an option to preserve these orders, even though the rule system clearly wouldn't be able to generate that on its own. And it should absolutely NOT rely on the user picking UEF, both because that's non-obvious and because it clearly presents potential problems in more complex situations where picking one faction simply couldn't possibly be a solution.
 
+## Observations: incomplete list of basic problems to solve
+
+* Given a unit A and a unit B, of different factions, are they "equivalent" under the (potentially user-specified) rules? (Note: this may well / will likely involve a set of conditions of some kind, e.g. the apparent tech limit of the template(s). It may involve reading these conditions, setting them, or both.)
+
+* Translate a template to other factions via some set of conditions and rules. (Needs _much_ more detail!)
+
 ## Observations: template model
 
 * The notion of a **template model** seems to make a lot of sense. I know there probably needs to be some kind of UI where the user can set options (e.g. to toggle replacing T2 PD with T3 PD if the master is not UEF, or to choose what to do with T3 PD when translating to other factions), choose to apply models (i.e. translate), review the result in some form, and output the resulting Lua.
@@ -86,7 +92,7 @@ So, I propose the following potential solution.
 
 * Let a template model's **compatible templates** encompass some subset of the template set, as specified by the user. Let a template be compatible with a template model if each item in its build order has the same x- and y-coordinates as every corresponding item in the other templates in the subset. For instance, if a template model has templates A, B, and C, and we reference these templates' build orders as arrays, then A[i], B[i], and C[i] must all have the same x- and y-coordinates, and there must be a unit class that matches all of the unit IDs. IF either of these conditions is not met, then A, B, and C are not compatible, and no template model can be constructed from the set {A, B, C}. Instead, some compatible subset must be selected. This allows the template model to have one, deterministic build order with one, deterministic set of x- and y-coordinates for each building in the build order. As long as the compatible templates are buildable (and the user doesn't do something dumb, like make a custom rule that outputs a larger building that won't fit), any generated templates will also be buildable.
 
-The template model construction sequence will looks approximately like this:
+The template model construction sequence will look approximately like this:
 
 <pre>
 if the build sequences of all templates in the compatible templates set do NOT have the same length
@@ -109,12 +115,6 @@ An immediate, but possibly "unavoidable," problem has just arisen: one must thin
 If this approach works, it implies a lot about what a **unit class** looks like, and it also implies the existence of some kind of policy rule inference engine. I question whether policy inferences are necessary: can't a unit class make decisions on its own, and isn't it appropriate for each unit class instance to make its own, independent decision?
 
 But that's jumping the gun. First, to establish or disprove the correctness/viability of this proposal as currently specified.
-
-## Observations: incomplete list of basic problems to solve
-
-* Given a unit A and a unit B, of different factions, are they "equivalent" under the (potentially user-specified) rules? (Note: this may well / will likely involve a set of conditions of some kind, e.g. the apparent tech limit of the template(s). It may involve reading these conditions, setting them, or both.)
-
-* Translate a template to other factions via some set of conditions and rules. (Needs _much_ more detail!)
 
 ## Lessons
 
