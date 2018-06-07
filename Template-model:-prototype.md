@@ -24,7 +24,8 @@ BuildOrder:
 
 ClassBuildOrder:
     UnitClass
-    Position
+    x
+    y
 
 TemplateModel:
     List of Lists of BuildOrders
