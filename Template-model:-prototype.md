@@ -30,7 +30,7 @@ ClassBuildOrder:
 TemplateModel:
     List of Lists of BuildOrders
     List of ClassBuildOrders
-    Required Tech Level (generated from BuildOrders
+    Required Tech Level (generated from BuildOrders)
 </pre>
 
 A list of BuildOrders will represent a template - I'm discarding all the metadata that actually ships with templates in game.prefs files. So, the prototype will do the following:
