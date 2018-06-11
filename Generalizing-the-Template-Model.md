@@ -29,8 +29,8 @@ public abstract class ObjectSequence<ObjectType, MetadataType> where MetadataTyp
 ## Specialized subclasses
 
 <pre>
-// Similar to proposal2prototype.unit.Unit
-public class Unit
+// Similar to proposal2prototype.unit.Unit - SC as in SupCom.
+public class SCUnit
 {
     public string Name { get; set; }
     public string Uid { get; set; }
@@ -38,6 +38,14 @@ public class Unit
     // Like in the prototype, I want to avoid compile-time constants like enums. So I'll
     // tentatively use a char for Faction, and maybe I'll use something more idiomatic in practice.
     public char Faction { get; set; }
+}
+
+// Similar to proposal2prototype.buildorder.BuildOrder
+public class BuildOrder
+{
+    public FAUnit Unit { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
 }
 
 // Class to encapsulate the metadata for a Template and define the method to combine multiple templates'
@@ -49,7 +57,7 @@ public class TemplateMetadata : IMetadata<TemplateMetadata>
         // Roughly the same code as proposal2prototype.template_groups.tech_level()
     }
 
-    public TemplateMetadata(Unit[] units)
+    public TemplateMetadata(BuildOrder[] BuildOrder)
     {
         // Set TechLevel.
     }
@@ -63,7 +71,7 @@ public class TemplateMetadata : IMetadata<TemplateMetadata>
 
 public class Template : ObjectSequence<Unit, TemplateMetadata>
 {
-    public Template(Unit[] units)
+    public Template(BuildOrder[] orders)
     {
         // Set metadata object.
     }
@@ -74,8 +82,8 @@ public class Template : ObjectSequence<Unit, TemplateMetadata>
         // Get: return stored object.
     }
 
-    // Some idiomatic way to get the i-th unit from the template, or perhaps an iterator.
+    // Some idiomatic way to get the i-th order from the template, or perhaps an iterator.
 }
-
-public 
 </pre>
+
+_To be completed..._
