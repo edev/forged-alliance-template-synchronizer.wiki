@@ -13,17 +13,26 @@ Perhaps the main concern is template metadata. `TemplateModel.create()` accepts 
 // This will come in handy for the generalized version of TemplateModel, EquivalenceSequence.
 public interface IMetadata<MetadataType>
 {
-    public static MetadataType CombineMetadata(params MetadataType[] metadata);
+    public static abstract MetadataType CombineMetadata(params MetadataType[] metadata);
 }
 
 // The generalized base class for Template.
-public abstract class ObjectSequence<ObjectType, MetadataType> where MetadataType : IObjectSequence<MetadataType>
+public class ObjectSequence<ObjectType, MetadataType> where MetadataType : IObjectSequence<MetadataType>
 {
     // Some type of idiomatic list of type ObjectType, possibly as a get-only property
 
     public ObjectSequence(ObjectType[] objects); // Derived classes may pass in a MetadataType, too.
 }
 
+// The generalized base class for UnitClass.
+public abstract class EquivalenceClass<KeyType, ItemType, MetadataType> where MetadataType : IMetadata
+{
+    private Dictionary<KeyType, ItemType> Items;
+    public ItemTime this[KeyType key] { ... } // Indexer into Items
+
+    // Concrete classes will have to define what it means for a set of inputs to match.
+    public abstract bool Matches(ItemType[] items, MetadataType metadata);
+}
 </pre>
 
 ## Specialized subclasses
@@ -43,7 +52,7 @@ public class SCUnit
 // Similar to proposal2prototype.buildorder.BuildOrder
 public class BuildOrder
 {
-    public FAUnit Unit { get; set; }
+    public SCUnit Unit { get; set; }
     public int X { get; set; }
     public int Y { get; set; }
 }
@@ -69,7 +78,7 @@ public class TemplateMetadata : IMetadata<TemplateMetadata>
     }
 }
 
-public class Template : ObjectSequence<Unit, TemplateMetadata>
+public class Template : ObjectSequence<SCUnit, TemplateMetadata>
 {
     public Template(BuildOrder[] orders)
     {
@@ -83,6 +92,19 @@ public class Template : ObjectSequence<Unit, TemplateMetadata>
     }
 
     // Some idiomatic way to get the i-th order from the template, or perhaps an iterator.
+}
+
+public class UnitClass : EquivalenceClass<string, SCUnit, TemplateMetadata>
+{
+    private int TechLevel()
+    {
+        // Same as proposal2prototype.unitclass.UnitClass.tech_level()
+    }
+
+    public bool Matches(SCUnit[] units, TemplateMetadata metadata)
+    {
+        // Same as proposal2prototype.unitclass.UnitClass.matches()
+    }
 }
 </pre>
 
