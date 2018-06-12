@@ -161,4 +161,12 @@ public class ClassBuildOrder : Equivalence<UnitClass<string, SCUnit, TemplateMet
 }
 </pre>
 
-_To be completed..._
+### A Note About Generics
+
+I don't yet know how generics and static methods interact in C#. The class architecture may change as needed to accommodate C#'s type system.
+
+## Next steps
+
+The next step is to revise the class architecture and, frankly, evaluate whether all of this generic work is worth the effort. If the answer is yes, then the next step is to build the classes listed here. Otherwise, the next step will be to build essentially the same classes from the Python prototype.
+
+After this is done, I'll proceed to application architecture, including evaluating whether to use UWP or WPF (probably UWP), choosing a C# version (probably 7 or 8), and deciding whether to target the Windows Store (probably yes).
