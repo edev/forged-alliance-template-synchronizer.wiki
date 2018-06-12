@@ -11,13 +11,13 @@ Perhaps the main concern is template metadata. `TemplateModel.create()` accepts 
 <pre>
 // An interface requiring a combine method to take multiple metadata and combine them into one, resultant object.
 // This will come in handy for the generalized version of TemplateModel, EquivalenceSequence.
-public interface IMetadata<MetadataType>
+public interface IMetadata&lt;MetadataType&gt;
 {
     public static abstract MetadataType CombineMetadata(params MetadataType[] metadata);
 }
 
 // The generalized base class for Template.
-public class ObjectSequence<ObjectType, MetadataType> where MetadataType : IObjectSequence<MetadataType>
+public class ObjectSequence&lt;ObjectType, MetadataType&gt; where MetadataType : IObjectSequence&lt;MetadataType&gt;
 {
     // Some type of idiomatic list of type ObjectType, possibly as a get-only property
 
@@ -25,9 +25,9 @@ public class ObjectSequence<ObjectType, MetadataType> where MetadataType : IObje
 }
 
 // The generalized base class for UnitClass.
-public abstract class EquivalenceClass<KeyType, ItemType, MetadataType> where MetadataType : IMetadata
+public abstract class EquivalenceClass&lt;KeyType, ItemType, MetadataType&gt; where MetadataType : IMetadata
 {
-    private Dictionary<KeyType, ItemType> Items;
+    private Dictionary&lt;KeyType, ItemType&gt; Items;
     public ItemTime this[KeyType key] { ... } // Indexer into Items
 
     // Concrete classes will have to define what it means for a set of inputs to match.
@@ -41,7 +41,7 @@ public abstract class EquivalenceClass<KeyType, ItemType, MetadataType> where Me
 // I'm also specifying ECType where ECType : EquivalenceClass in the hope that this will help keep users
 // from having to downcast constantly and enforce compile-time type safety with more confidence.
 // If this turns out to be a mistake, I'll rip it out and simply use EquivalenceClass.
-public interface Equivalence<ECType, InputType, MetadataType> where ECType : EquivalenceClass, MetadataType : IMetadata
+public interface Equivalence&lt;ECType, InputType, MetadataType&gt; where ECType : EquivalenceClass, MetadataType : IMetadata
 {
     // Accepts an object of an EquivalenceClass-derived type, a set of arbitrary inputs, and a single
     // metadata object. Implementing classes will do any customized processing they may need to do,
@@ -49,7 +49,7 @@ public interface Equivalence<ECType, InputType, MetadataType> where ECType : Equ
     // to check compatibility. If it's compatible, implementing classes will create and return an
     // Equivalence object pertaining to this specific set of inputs.
     // (Open question: is there a better way to formalize this? It feels like there is/should be.)
-    public static Equivalence<ECType, InputType, MetadataType>
+    public static Equivalence&lt;ECType, InputType, MetadataType&gt;
             Create(ECType eClass, InputType[] inputs, MetadataType metadata);
 }
 
@@ -59,9 +59,9 @@ public interface Equivalence<ECType, InputType, MetadataType> where ECType : Equ
 // ObjectSequences into a list of Equivalences.
 // Like above, I don't yet know whether I need to specify/force closure of EquivalenceClass and ObjectSequence.
 // The same note about ECtype above also applies here to ECType and OSType.
-public class EquivalenceSequence<ECType, OSType, EType> where ECType : EquivalenceClass, OSType : ObjectSequence, EType : Equivalence
+public class EquivalenceSequence&lt;ECType, OSType, EType&gt; where ECType : EquivalenceClass, OSType : ObjectSequence, EType : Equivalence
 {
-    public static EquivalenceSequence<...> Create(List<ECType> eClasses, OSType[] sequences)
+    public static EquivalenceSequence&lt;...&gt; Create(List&lt;ECType&gt; eClasses, OSType[] sequences)
     {
         // Similar logic to  proposal2prototype.templatemodel.TemplateModel.create()
         // Rather than take a tech_level, which is a hard-coded hack, instead use the CombineMetadata
@@ -69,7 +69,7 @@ public class EquivalenceSequence<ECType, OSType, EType> where ECType : Equivalen
         // as a type parameter for the EquivalenceSequence class rather than using reflection.
     }
 
-    // Some kind of publicly-visible List<EType>, ideally read-only from the outside
+    // Some kind of publicly-visible List&lt;EType&gt;, ideally read-only from the outside
     // Note: this will connect with output code, which isn't designed yet.
 }
 </pre>
@@ -98,7 +98,7 @@ public class BuildOrder
 
 // Class to encapsulate the metadata for a Template and define the method to combine multiple templates'
 // metadata into one for passage into EquivalenceClasses.
-public class TemplateMetadata : IMetadata<TemplateMetadata>
+public class TemplateMetadata : IMetadata&lt;TemplateMetadata&gt;
 {
     public static TemplateMetadata CombineMetadata(params TemplateMetadata[] metadata)
     {
@@ -117,7 +117,7 @@ public class TemplateMetadata : IMetadata<TemplateMetadata>
     }
 }
 
-public class Template : ObjectSequence<BuildOrder, TemplateMetadata>
+public class Template : ObjectSequence&lt;BuildOrder, TemplateMetadata&gt;
 {
     public Template(BuildOrder[] orders)
     {
@@ -133,7 +133,7 @@ public class Template : ObjectSequence<BuildOrder, TemplateMetadata>
     // Some idiomatic way to get the i-th order from the template, or perhaps an iterator.
 }
 
-public class UnitClass : EquivalenceClass<string, SCUnit, TemplateMetadata>
+public class UnitClass : EquivalenceClass&lt;string, SCUnit, TemplateMetadata&gt;
 {
     private int TechLevel()
     {
@@ -146,9 +146,9 @@ public class UnitClass : EquivalenceClass<string, SCUnit, TemplateMetadata>
     }
 }
 
-public class ClassBuildOrder : Equivalence<UnitClass<string, SCUnit, TemplateMetadata>, BuildOrder, TemplateMetadata>
+public class ClassBuildOrder : Equivalence&lt;UnitClass&lt;string, SCUnit, TemplateMetadata&gt;, BuildOrder, TemplateMetadata&gt;
 {
-    public static ClassBuildOrder Create(UnitClass<string, SCUnit, TemplateMetadata> unitClass, BuildOrder[] buildOrders, TemplateMetadata combinedMetadata)
+    public static ClassBuildOrder Create(UnitClass&lt;string, SCUnit, TemplateMetadata&gt; unitClass, BuildOrder[] buildOrders, TemplateMetadata combinedMetadata)
     {
         // Similar logic to proposal2prototype.unitclass.UnitClass.safely_create()
     }
