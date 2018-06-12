@@ -38,6 +38,9 @@ public abstract class EquivalenceClass<KeyType, ItemType, MetadataType> where Me
 // Note: Since EquivalenceClass is a generic type, I need to research C# inheritance and generics.
 // I know C# can do some interesting and funky things, and I don't yet know whether I need to include
 // EquivalenceClass's types in Equivalence's types and force-close the EquivalenceClass-derived class.
+// I'm also specifying ECType where ECType : EquivalenceClass in the hope that this will help keep users
+// from having to downcast constantly and enforce compile-time type safety with more confidence.
+// If this turns out to be a mistake, I'll rip it out and simply use EquivalenceClass.
 public interface Equivalence<ECType, InputType, MetadataType> where ECType : EquivalenceClass, MetadataType : IMetadata
 {
     // Accepts an object of an EquivalenceClass-derived type, a set of arbitrary inputs, and a single
@@ -48,6 +51,26 @@ public interface Equivalence<ECType, InputType, MetadataType> where ECType : Equ
     // (Open question: is there a better way to formalize this? It feels like there is/should be.)
     public static Equivalence<ECType, InputType, MetadataType>
             Create(ECType eClass, InputType[] inputs, MetadataType metadata);
+}
+
+// Now for TemplateModel's generalized base class. This is the payoff for all this generalized wiring:
+// if you can use the available hooks (e.g. Equivalence.Create()) and inheritance to solve your problem,
+// then this class will do the "hard" work of running through the EquivalenceClass list to turn a group of
+// ObjectSequences into a list of Equivalences.
+// Like above, I don't yet know whether I need to specify/force closure of EquivalenceClass and ObjectSequence.
+// The same note about ECtype above also applies here to ECType and OSType.
+public class EquivalenceSequence<ECType, OSType, EType> where ECType : EquivalenceClass, OSType : ObjectSequence, EType : Equivalence
+{
+    public static EquivalenceSequence<...> Create(List<ECType> eClasses, OSType[] sequences)
+    {
+        // Similar logic to  proposal2prototype.templatemodel.TemplateModel.create()
+        // Rather than take a tech_level, which is a hard-coded hack, instead use the CombineMetadata
+        // method of the sequences' metadatas' class. For performance or convenience, I may add this 
+        // as a type parameter for the EquivalenceSequence class rather than using reflection.
+    }
+
+    // Some kind of publicly-visible List<EType>, ideally read-only from the outside
+    // Note: this will connect with output code, which isn't designed yet.
 }
 </pre>
 
