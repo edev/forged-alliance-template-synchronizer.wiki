@@ -35,7 +35,20 @@ public abstract class EquivalenceClass<KeyType, ItemType, MetadataType> where Me
 }
 
 // The generalized base class for ClassBuildOrder.
-
+// Note: Since EquivalenceClass is a generic type, I need to research C# inheritance and generics.
+// I know C# can do some interesting and funky things, and I don't yet know whether I need to include
+// EquivalenceClass's types in Equivalence's types and force-close the EquivalenceClass-derived class.
+public interface Equivalence<ECType, InputType, MetadataType> where ECType : EquivalenceClass, MetadataType : IMetadata
+{
+    // Accepts an object of an EquivalenceClass-derived type, a set of arbitrary inputs, and a single
+    // metadata object. Implementing classes will do any customized processing they may need to do,
+    // then presumably pass some set of inputs, alongside the metadata object, to ECType.matches()
+    // to check compatibility. If it's compatible, implementing classes will create and return an
+    // Equivalence object pertaining to this specific set of inputs.
+    // (Open question: is there a better way to formalize this? It feels like there is/should be.)
+    public static Equivalence<ECType, InputType, MetadataType>
+            Create(ECType eClass, InputType[] inputs, MetadataType metadata);
+}
 </pre>
 
 ## Specialized subclasses
@@ -74,9 +87,9 @@ public class TemplateMetadata : IMetadata<TemplateMetadata>
         // Set TechLevel.
     }
 
-    public TechLevel 
+    public int TechLevel 
     {
-        // Private setter: Iterate over units, calculating the required tech level. Store this.
+        // Set with a private method: iterate over units, calculating the required tech level. Store this.
         // Public getter: return stored value.
     }
 }
@@ -108,6 +121,20 @@ public class UnitClass : EquivalenceClass<string, SCUnit, TemplateMetadata>
     {
         // Same as proposal2prototype.unitclass.UnitClass.matches()
     }
+}
+
+public class ClassBuildOrder : Equivalence<UnitClass<string, SCUnit, TemplateMetadata>, BuildOrder, TemplateMetadata>
+{
+    public static ClassBuildOrder Create(UnitClass<string, SCUnit, TemplateMetadata> unitClass, BuildOrder[] buildOrders, TemplateMetadata combinedMetadata)
+    {
+        // Similar logic to proposal2prototype.unitclass.UnitClass.safely_create()
+    }
+
+    private ClassBuildOrder(...) { ... } // Whatever's convenient for use by Create.
+
+    public int X { get; private set; }
+    public int Y { get; private set; }
+    // Other order-specific metadata here
 }
 </pre>
 
