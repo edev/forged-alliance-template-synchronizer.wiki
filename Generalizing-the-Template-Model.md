@@ -33,6 +33,9 @@ public abstract class EquivalenceClass<KeyType, ItemType, MetadataType> where Me
     // Concrete classes will have to define what it means for a set of inputs to match.
     public abstract bool Matches(ItemType[] items, MetadataType metadata);
 }
+
+// The generalized base class for ClassBuildOrder.
+
 </pre>
 
 ## Specialized subclasses
@@ -78,7 +81,7 @@ public class TemplateMetadata : IMetadata<TemplateMetadata>
     }
 }
 
-public class Template : ObjectSequence<SCUnit, TemplateMetadata>
+public class Template : ObjectSequence<BuildOrder, TemplateMetadata>
 {
     public Template(BuildOrder[] orders)
     {
