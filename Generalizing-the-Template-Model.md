@@ -41,25 +41,25 @@ public abstract class EquivalenceClass&lt;KeyType, ItemType, MetadataType&gt; wh
 // I'm also specifying ECType where ECType : EquivalenceClass in the hope that this will help keep users
 // from having to downcast constantly and enforce compile-time type safety with more confidence.
 // If this turns out to be a mistake, I'll rip it out and simply use EquivalenceClass.
-public interface Equivalence&lt;ECType, InputType, MetadataType&gt; where ECType : EquivalenceClass, MetadataType : IMetadata
+public interface IEquivalence&lt;ECType, InputType, MetadataType&gt; where ECType : EquivalenceClass, MetadataType : IMetadata
 {
     // Accepts an object of an EquivalenceClass-derived type, a set of arbitrary inputs, and a single
     // metadata object. Implementing classes will do any customized processing they may need to do,
     // then presumably pass some set of inputs, alongside the metadata object, to ECType.matches()
     // to check compatibility. If it's compatible, implementing classes will create and return an
-    // Equivalence object pertaining to this specific set of inputs.
+    // IEquivalence object pertaining to this specific set of inputs.
     // (Open question: is there a better way to formalize this? It feels like there is/should be.)
     public static Equivalence&lt;ECType, InputType, MetadataType&gt;
             Create(ECType eClass, InputType[] inputs, MetadataType metadata);
 }
 
 // Now for TemplateModel's generalized base class. This is the payoff for all this generalized wiring:
-// if you can use the available hooks (e.g. Equivalence.Create()) and inheritance to solve your problem,
+// if you can use the available hooks (e.g. IEquivalence.Create()) and inheritance to solve your problem,
 // then this class will do the "hard" work of running through the EquivalenceClass list to turn a group of
-// ObjectSequences into a list of Equivalences.
+// ObjectSequences into a list of IEquivalences.
 // Like above, I don't yet know whether I need to specify/force closure of EquivalenceClass and ObjectSequence.
 // The same note about ECtype above also applies here to ECType and OSType.
-public class EquivalenceSequence&lt;ECType, OSType, EType&gt; where ECType : EquivalenceClass, OSType : ObjectSequence, EType : Equivalence
+public class EquivalenceSequence&lt;ECType, OSType, EType&gt; where ECType : EquivalenceClass, OSType : ObjectSequence, EType : IEquivalence
 {
     public static EquivalenceSequence&lt;...&gt; Create(List&lt;ECType&gt; eClasses, OSType[] sequences)
     {
@@ -146,7 +146,7 @@ public class UnitClass : EquivalenceClass&lt;string, SCUnit, TemplateMetadata&gt
     }
 }
 
-public class ClassBuildOrder : Equivalence&lt;UnitClass&lt;string, SCUnit, TemplateMetadata&gt;, BuildOrder, TemplateMetadata&gt;
+public class ClassBuildOrder : IEquivalence&lt;UnitClass&lt;string, SCUnit, TemplateMetadata&gt;, BuildOrder, TemplateMetadata&gt;
 {
     public static ClassBuildOrder Create(UnitClass&lt;string, SCUnit, TemplateMetadata&gt; unitClass, BuildOrder[] buildOrders, TemplateMetadata combinedMetadata)
     {
